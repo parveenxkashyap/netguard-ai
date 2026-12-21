@@ -39,3 +39,13 @@ An advanced machine learning project designed to detect, classify, and autonomou
 - Precision, Recall, F1-Score (per threat class)
 - Confusion Matrix & ROC Curves
 - System recovery time post-attack
+
+---
+
+## 🚀 Quick Start & Testing
+
+```bash
+pip install -r requirements.txt
+python netguard.py
+pytest -v tests
+```

@@ -47,3 +47,15 @@ def test_remediator_rejects_invalid_ip():
     remediator = AutonomousRemediator()
     with pytest.raises(ValueError, match="Invalid IP"):
         remediator.evaluate("not-an-ip", "DDoS", 0.95)
+
+
+def test_remediator_evaluate_batch():
+    remediator = AutonomousRemediator()
+    actions = remediator.evaluate_batch(
+        [
+            ("192.0.2.10", "BENIGN", 0.99),
+            ("192.0.2.11", "DDoS", 0.95),
+            ("192.0.2.11", "DDoS", 0.95),
+        ]
+    )
+    assert [a.action for a in actions] == ["ALLOW", "BLOCK_IP", "ALREADY_BLOCKED"]

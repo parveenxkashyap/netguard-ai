@@ -110,3 +110,31 @@ class AutonomousRemediator:
             "MONITOR",
             f"Confidence {confidence:.2f} below auto-block threshold.",
         )
+
+    def evaluate_batch(
+        self, events: Iterable[tuple[str, str, float]]
+    ) -> list[RemediationAction]:
+        """Evaluate a sequence of (source_ip, threat_label, confidence) events."""
+        return [
+            self.evaluate(ip, label, conf) for ip, label, conf in events
+        ]
+
+
+def main() -> None:
+    remediator = AutonomousRemediator(confidence_threshold=0.85, cooldown_seconds=300)
+    sample_events = [
+        ("192.168.1.10", "BENIGN", 0.99),
+        ("127.0.0.1", "DDoS", 0.96),
+        ("203.0.113.42", "PortScan", 0.72),
+        ("203.0.113.42", "DDoS", 0.94),
+        ("203.0.113.42", "DDoS", 0.91),
+    ]
+    for action in remediator.evaluate_batch(sample_events):
+        print(
+            f"[{action.action}] {action.source_ip} ({action.threat_label}, "
+            f"conf={action.confidence:.2f}) -> {action.reason}"
+        )
+
+
+if __name__ == "__main__":
+    main()
