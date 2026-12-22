@@ -1,5 +1,7 @@
 # 🛡️ NetGuard AI – Autonomous Network Defense Platform
 
+[![CI](https://github.com/parveenxkashyap/netguard-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/parveenxkashyap/netguard-ai/actions/workflows/ci.yml)
+
 An advanced machine learning project designed to detect, classify, and autonomously respond to cybersecurity threats in real-time. This Autonomous Network Defense Platform combines deep learning, classic ML, and autonomous logic to secure networks with minimal human intervention.
 
 ---
