@@ -59,3 +59,16 @@ def test_remediator_evaluate_batch():
         ]
     )
     assert [a.action for a in actions] == ["ALLOW", "BLOCK_IP", "ALREADY_BLOCKED"]
+
+
+def test_probability_bounds_and_block_management():
+    with pytest.raises(ValueError, match="between 0.0 and 1.0"):
+        combine_ensemble_probabilities([1.2], [0.5])
+
+    remediator = AutonomousRemediator(cooldown_seconds=100)
+    t0 = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)
+    remediator.evaluate("198.51.100.2", "DDoS", 0.95, now=t0)
+    assert remediator.active_blocks(now=t0 + timedelta(seconds=50)) == ["198.51.100.2"]
+    assert remediator.active_blocks(now=t0 + timedelta(seconds=150)) == []
+    assert remediator.unblock("198.51.100.2") is True
+    assert remediator.unblock("198.51.100.2") is False

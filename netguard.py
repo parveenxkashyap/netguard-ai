@@ -28,6 +28,8 @@ def combine_ensemble_probabilities(
     lstm_list = list(lstm_probs)
     if len(ann_list) != len(lstm_list):
         raise ValueError("ANN and LSTM probability vectors must have the same length.")
+    if any(not (0.0 <= p <= 1.0) for p in ann_list + lstm_list):
+        raise ValueError("All probabilities must be between 0.0 and 1.0.")
     lstm_weight = 1.0 - ann_weight
     return [
         round(ann_weight * a + lstm_weight * l, 6)
@@ -118,6 +120,19 @@ class AutonomousRemediator:
         return [
             self.evaluate(ip, label, conf) for ip, label, conf in events
         ]
+
+    def active_blocks(self, now: datetime | None = None) -> list[str]:
+        """Return currently blocked IPs whose cooldown has not yet expired."""
+        current_time = now or datetime.now(timezone.utc)
+        return [
+            ip
+            for ip, blocked_at in self.blocked_ips.items()
+            if (current_time - blocked_at) < self.cooldown
+        ]
+
+    def unblock(self, source_ip: str) -> bool:
+        """Remove an IP from the active block map. Returns True if it was present."""
+        return self.blocked_ips.pop(source_ip, None) is not None
 
 
 def main() -> None:
